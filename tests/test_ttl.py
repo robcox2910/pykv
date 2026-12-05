@@ -4,7 +4,7 @@ import time
 
 import pytest
 
-from pykv.errors import KeyExpiredError, KeyNotFoundError, PyKVError
+from pykv.errors import KeyExpiredError, KeyNotFoundError, PyKVError, SerializationError
 from pykv.ttl import TTLStore
 
 # Time constants to avoid magic numbers.
@@ -202,3 +202,16 @@ class TestTTLStoreClearAndSize:
         store.set("dead", "soon", ttl=SHORT_TTL)
         time.sleep(WAIT_FOR_EXPIRY)
         assert store.to_dict() == {"alive": "yes"}
+
+
+class TestTTLStoreRejectsUnsaveableValues:
+    """Test that TTLStore.set() refuses the same values BasicStore.set() does."""
+
+    def test_set_rejects_nested_set(self) -> None:
+        """Raise SerializationError and store nothing, timer included."""
+        store = TTLStore()
+        with pytest.raises(SerializationError, match="Cannot store"):
+            store.set("bad", [{"a"}], ttl=LONG_TTL)  # type: ignore[list-item]
+        assert not store.exists("bad")
+        with pytest.raises(KeyNotFoundError):
+            store.ttl_remaining("bad")

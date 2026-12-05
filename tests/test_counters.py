@@ -1,11 +1,16 @@
 """Tests for AtomicCounter -- thread-safe increment and decrement."""
 
+import sys
 import threading
 
 import pytest
 
 from pykv.counters import AtomicCounter
 from pykv.store import BasicStore
+
+SHORT_WAIT = 0.1
+TINY_SWITCH_INTERVAL = 1e-6
+START_VALUE = 10
 
 
 class TestAtomicCounterBasics:
@@ -114,3 +119,52 @@ class TestAtomicCounterThreadSafety:
 
         expected_total = 400
         assert counter.get_value("counter") == expected_total
+
+
+class TestCountersSharingAStore:
+    """Test that separate AtomicCounter objects on one store never lose a click."""
+
+    def test_two_counters_same_key(self) -> None:
+        """Count every click when each thread makes its own counter for the same store."""
+        store = BasicStore()
+        iterations = 2000
+        num_threads = 8
+        start = threading.Barrier(num_threads)
+
+        def incrementer() -> None:
+            counter = AtomicCounter(store)
+            start.wait()
+            for _ in range(iterations):
+                counter.increment("clicks")
+
+        # Make Python swap threads very often, so a lost click would show up.
+        old_interval = sys.getswitchinterval()
+        sys.setswitchinterval(TINY_SWITCH_INTERVAL)
+        try:
+            threads = [threading.Thread(target=incrementer) for _ in range(num_threads)]
+            for t in threads:
+                t.start()
+            for t in threads:
+                t.join()
+        finally:
+            sys.setswitchinterval(old_interval)
+
+        assert store.get("clicks") == iterations * num_threads
+
+    def test_counter_waits_for_the_store_lock(self) -> None:
+        """Block an increment while someone else holds the store's lock."""
+        store = BasicStore()
+        counter = AtomicCounter(store)
+        finished = threading.Event()
+
+        def click() -> None:
+            counter.increment("clicks")
+            finished.set()
+
+        with store.lock:
+            worker = threading.Thread(target=click)
+            worker.start()
+            assert not finished.wait(timeout=SHORT_WAIT)
+            store.set("clicks", START_VALUE)
+        worker.join()
+        assert store.get("clicks") == START_VALUE + 1

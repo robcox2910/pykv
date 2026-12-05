@@ -19,7 +19,7 @@ Example:
 import threading
 
 from pykv.errors import KeyNotFoundError
-from pykv.types import StorableValue
+from pykv.types import StorableValue, check_storable
 
 
 class BasicStore:
@@ -37,7 +37,28 @@ class BasicStore:
     def __init__(self) -> None:
         """Create a new empty store."""
         self._data: dict[str, StorableValue] = {}
-        self._lock = threading.Lock()
+        # A re-entrant lock: the thread holding it may call get and set
+        # (which take it again) without waiting on itself.
+        self._lock = threading.RLock()
+
+    @property
+    def lock(self) -> threading.RLock:
+        """Return the store's lock, to make several steps one unbreakable action.
+
+        Like a talking stick for the notebook: while you hold it, nobody else
+        can read or write, but you can still call ``get`` and ``set``
+        yourself. ``AtomicCounter`` holds it while it reads a number, adds
+        to it and writes it back, so no click is ever lost.
+
+        Example:
+            >>> store = BasicStore()
+            >>> with store.lock:
+            ...     store.set("score", store.get_or_default("score", 0) + 1)
+            >>> store.get("score")
+            1
+
+        """
+        return self._lock
 
     def set(self, key: str, value: StorableValue) -> None:
         """Store a value under the given key.
@@ -46,11 +67,20 @@ class BasicStore:
         exists, the old value is replaced -- just like erasing and
         rewriting a phone number.
 
+        The value is checked first: anything ``save_store`` could not write
+        to disk (a tuple, a set, a dict with a number as a key, even one
+        hidden deep inside a list) is refused here, so the mistake shows up
+        where you made it. A refused value leaves the store unchanged.
+
         Args:
             key: The name to store the value under.
             value: The data to store (string, number, list, dict, bool, or None).
 
+        Raises:
+            SerializationError: If the value, or anything inside it, can't be saved.
+
         """
+        check_storable(value)
         with self._lock:
             self._data[key] = value
 

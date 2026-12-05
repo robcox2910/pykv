@@ -61,42 +61,52 @@ PyKV supports the most common types. You cannot store:
 - Sets
 - Tuples (use lists instead)
 - Functions
+- A dict whose keys aren't strings
 
-`set` doesn't check the type, so the store will happily hold one of these in memory. The
-check happens when you [save the store](persistence.md): `save_store`
-raises a `SerializationError` with a message explaining what went wrong.
+The rule reaches inside lists and dicts too: every piece of a value must be
+one of the supported types, however deep it's tucked away. That's because
+saving writes your store as JSON, and JSON has no tuples or sets and only
+allows string keys. A tuple inside a list would come back from disk as a
+list, so PyKV refuses it rather than change your data behind your back.
 
-### One honest catch: coercion happens *inside* lists and dicts
-
-The type check only looks at the **top-level** value. Because saving
-round-trips your value through JSON, tuples and non-string dict keys
-*nested inside* a list or dict are quietly converted instead of rejected:
+`set` checks the value before storing it. If anything inside can't be
+saved, it raises a `SerializationError` that says what and where, and the
+store stays as it was:
 
 ```python
-from pykv import BasicStore, save_store
+from pykv import BasicStore
 from pykv.errors import SerializationError
 
 store = BasicStore()
-store.set("point", (1, 2))
-try:
-    save_store(store, "points.json")
-except SerializationError as e:
-    print(e)  # Cannot serialize value of type 'tuple'. Supported types: ...
 
-store = BasicStore()
-store.set("points", [(1, 2), (3, 4)])  # tuples inside a list -> saved as [[1, 2], [3, 4]]
-store.set("scores", {1: "a", 2: "b"})  # int dict keys -> saved as {"1": "a", "2": "b"}
-save_store(store, "points.json")       # no error
+for key, value in [
+    ("point", (1, 2)),
+    ("points", [(1, 2), (3, 4)]),
+    ("scores", {1: "a", 2: "b"}),
+    ("team", {"names": ["Alice", {"Bob"}]}),
+]:
+    try:
+        store.set(key, value)
+    except SerializationError as e:
+        print(e)
+
+print(store.keys())
 ```
 
-Things JSON can't write at all, like a set, still raise a
-`SerializationError` even when they're nested.
+Output:
 
-So "you cannot store tuples" is true for a tuple you store directly, but a
-tuple tucked inside a list becomes a list, and non-string dict keys become
-strings. JSON simply has no tuples and only allows string keys. When in
-doubt, use lists and string keys from the start so what you load back is
-exactly what you saved.
+```
+Cannot store a value of type 'tuple'. Supported types: str, int, float, list, dict, bool, NoneType
+Cannot store a value of type 'tuple' at [0]. Supported types: str, int, float, list, dict, bool, NoneType
+Cannot store a dict with key 1: keys must be strings. Supported types: str, int, float, list, dict, bool, NoneType
+Cannot store a value of type 'set' at ['names'][1]. Supported types: str, int, float, list, dict, bool, NoneType
+[]
+```
+
+The `at ['names'][1]` part is the path to the bad piece: inside the
+`"names"` key, at position 1. `TTLStore.set`, `Namespace.set` and
+`batch_set` make the same check (`batch_set` checks every value before
+writing any of them), so whatever is in a store can always be saved.
 
 ## Next Up
 
