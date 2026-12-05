@@ -48,6 +48,10 @@ If the key doesn't exist, you get an error:
 store.get("nonexistent")     # Raises KeyNotFoundError!
 ```
 
+An error like this is called an exception. Your program stops with a
+message, unless you catch it with `try` and `except` (the
+[TTL page](ttl.md) shows how).
+
 To avoid the error, use `get_or_default`:
 
 ```python
@@ -76,3 +80,7 @@ store.size()    # How many entries: 2
 store.clear()   # Erase everything
 store.size()    # 0
 ```
+
+## Next Up
+
+Next: keys that expire on their own. Head to [TTL: Time-To-Live](ttl.md).

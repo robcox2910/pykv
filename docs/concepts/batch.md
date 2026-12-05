@@ -66,3 +66,7 @@ result = batch_exists(store, ["player", "health", "ghost"])
 - Saving/restoring a group of related settings
 - Cleaning up a group of temporary keys
 - Checking which keys exist before processing
+
+## Next Up
+
+Next: counting safely when lots happens at once. Head to [Atomic Counters](counters.md).

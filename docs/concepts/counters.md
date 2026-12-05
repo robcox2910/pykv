@@ -46,7 +46,7 @@ counter.get_value("visitors")     # 0
 
 ## Thread Safety
 
-AtomicCounter uses a lock internally, so multiple threads can safely increment/decrement the same counter without race conditions:
+AtomicCounter uses a lock internally, so multiple threads can safely increment/decrement the same counter without race conditions. A lock is like a talking stick: only the thread holding it may change the count, and the others wait their turn. Each `AtomicCounter` has its own lock, so share one `AtomicCounter` between your threads rather than making a new one in each:
 
 ```python
 import threading
@@ -73,3 +73,7 @@ print(counter.get_value("clicks"))  # Always exactly 4000!
 - **Rate limiting**: Count requests per minute
 - **Game scores**: Safely update scores from multiple sources
 - **Inventory**: Track stock levels with concurrent updates
+
+## Next Up
+
+Next: finding keys with wildcards. Head to [Pattern Matching](patterns.md).

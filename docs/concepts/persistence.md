@@ -4,7 +4,7 @@
 
 Imagine you're working on a jigsaw puzzle all afternoon. When it's time for dinner, you take a photo of your progress so you can pick up exactly where you left off tomorrow. That's what persistence does -- it saves your key-value store to a file so nothing is lost when your program stops.
 
-Without persistence, your data lives only in memory (RAM). When the program ends, poof -- everything disappears, like a dream you can't remember.
+Without persistence, your data lives only in memory (RAM, random-access memory). When the program ends, poof -- everything disappears, like a dream you can't remember.
 
 ## Saving Your Store
 
@@ -20,13 +20,27 @@ store.set("inventory", ["sword", "potion"])
 save_store(store, "game_save.json")
 ```
 
-This creates a JSON file you can even open in a text editor:
+This creates a JSON file. JSON (JavaScript Object Notation) is a
+plain-text way of writing down data, so you can even open the file in a
+text editor:
 
 ```json
 {
-  "player": {"type": "str", "data": "Alice"},
-  "score": {"type": "int", "data": 9001},
-  "inventory": {"type": "list", "data": ["sword", "potion"]}
+  "player": {
+    "type": "str",
+    "data": "Alice"
+  },
+  "score": {
+    "type": "int",
+    "data": 9001
+  },
+  "inventory": {
+    "type": "list",
+    "data": [
+      "sword",
+      "potion"
+    ]
+  }
 }
 ```
 
@@ -38,9 +52,9 @@ from pykv import load_store
 # Load everything back
 store = load_store("game_save.json")
 
-print(store.get("player"))     # "Alice"
+print(store.get("player"))     # Alice
 print(store.get("score"))      # 9001
-print(store.get("inventory"))  # ["sword", "potion"]
+print(store.get("inventory"))  # ['sword', 'potion']
 ```
 
 ## Error Handling
@@ -76,9 +90,10 @@ except PersistenceError as e:
     print(e)  # Cannot save a TTLStore: its expiration timers cannot be persisted...
 ```
 
-Why not just save the values? Because a TTL timer measures time from *right
-now* using a clock that resets when your program restarts. Saving the timer
-to disk would be meaningless after a restart, so PyKV refuses rather than
+Why not just save the values? Because a TTL timer is measured with a
+stopwatch-style clock (`time.monotonic()`) whose readings only make sense
+inside the program run that took them. Saving the timer to disk would be
+meaningless after a restart, so PyKV refuses rather than
 quietly saving the values and dropping every timer.
 
 Teaching a TTLStore to save and restore its timers -- by writing down the
@@ -106,5 +121,10 @@ So saving works like a careful student copying out their homework:
 3. **Swap** the fresh sheet in for the old one in a single instant step.
 
 At every moment there's a complete file: the old one or the new one, never
-half of each. Real databases like SQLite and PostgreSQL use the same trick.
+half of each. Many real programs save files this way; Redis, for example,
+writes its snapshot file like this.
 The code lives in `atomic.py`.
+
+## Next Up
+
+Next: keeping keys tidy in folders. Head to [Namespaces](namespaces.md).

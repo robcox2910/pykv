@@ -37,17 +37,20 @@ PyKV is your own key-value store, built from scratch! Here's what you'll learn:
 | **TTL** | Data that expires | Milk with an expiration date |
 | **Namespaces** | Organize keys into groups | Folders in a filing cabinet |
 | **Batch Ops** | Work with many keys at once | A grocery shopping list |
-| **Counters** | Thread-safe counting | A tally/click counter |
+| **Counters** | Counting that stays right when several parts of a program count at once | A tally/click counter |
 | **Patterns** | Search for keys by pattern | Finding files on your computer |
 | **Persistence** | Save to disk | Writing in your notebook |
 
 ## Install
 
+PyKV needs Python 3.14 or newer. Install it with pip, the tool that comes
+with Python for adding packages:
+
 ```bash
 pip install fromscratch-pykv
 ```
 
-Or get the whole series at once with `pip install fromscratch-pystack`. To read the code or run the tests, clone it from [GitHub](https://github.com/robcox2910/pykv).
+Or get the whole series at once with `pip install fromscratch-pystack`. To read the code or run the tests, clone it from [GitHub](https://github.com/robcox2910/pykv). The project uses [uv](https://docs.astral.sh/uv/getting-started/installation/) to run its tests, so install that first, then run `uv sync --all-extras` and `uv run pytest` inside the folder.
 
 ## Quick Start
 
@@ -63,9 +66,9 @@ store.set("high_score", 9001)
 store.set("inventory", ["sword", "shield", "potion"])
 
 # Look it up later
-print(store.get("player_name"))   # "Alice"
+print(store.get("player_name"))   # Alice
 print(store.get("high_score"))    # 9001
-print(store.get("inventory"))     # ["sword", "shield", "potion"]
+print(store.get("inventory"))     # ['sword', 'shield', 'potion']
 ```
 
 ## Next Steps
