@@ -7,7 +7,7 @@ on:
 
 jobs:
   docs:
-    uses: robcox2910/robcox2910.github.io/.github/workflows/docs.yml@v1
+    uses: robcox2910/robcox2910.github.io/.github/workflows/docs.yml@45977549891db89203575017a9d4c6c49f3b7348
     permissions:
       contents: read
       pages: write
