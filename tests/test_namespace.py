@@ -255,3 +255,18 @@ class TestNamespaceRejectsUnsaveableValues:
         with pytest.raises(SerializationError, match="Cannot store"):
             ns.set("alice", (1, 2))  # type: ignore[arg-type]
         assert not ns.exists("alice")
+
+
+class TestNamespaceKeepsItsOwnCopy:
+    """Test that a namespace gets the store's private copy too."""
+
+    def test_changes_before_and_after_never_reach_the_store(self) -> None:
+        """Change the list you set and the list you got: the stored value stays put."""
+        ns = Namespace(BasicStore(), "users")
+        names: list[object] = ["Alice"]
+        ns.set("team", names)
+        names.append("Bob")
+        from_get = ns.get("team")
+        assert isinstance(from_get, list)
+        from_get.append("Carol")
+        assert ns.get("team") == ["Alice"]

@@ -27,7 +27,8 @@ def batch_set(store: BasicStore, items: dict[str, StorableValue]) -> None:
     """Set multiple key-value pairs in one call.
 
     Like dropping off your whole grocery bag at once instead of
-    putting items away one by one.
+    putting items away one by one. Each value goes in through
+    ``store.set``, so the store keeps its own copy of every one.
 
     Args:
         store: The store to write to.

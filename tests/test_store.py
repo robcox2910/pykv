@@ -1,10 +1,12 @@
 """Tests for BasicStore -- the core key-value store."""
 
 import threading
+from pathlib import Path
 
 import pytest
 
 from pykv.errors import KeyNotFoundError, SerializationError
+from pykv.persistence import load_store, save_store
 from pykv.store import BasicStore
 
 EXPECTED_AGE = 13
@@ -210,3 +212,68 @@ class TestBasicStoreRejectsUnsaveableValues:
         with pytest.raises(SerializationError):
             store.set("point", (3, 4))  # type: ignore[arg-type]
         assert store.get("point") == [1, 2]
+
+
+class TestBasicStoreKeepsItsOwnCopy:
+    """Test that the store keeps a private copy, so outside changes can't reach it."""
+
+    def test_changing_the_list_after_set_leaves_the_store_alone(self) -> None:
+        """Keep the value as it was at set(), even if the caller's list changes later."""
+        store = BasicStore()
+        scores: list[object] = [1]
+        store.set("scores", scores)
+        scores.append(2)
+        assert store.get("scores") == [1]
+
+    def test_changing_a_nested_dict_after_set_leaves_the_store_alone(self) -> None:
+        """Copy every level, not just the outside container."""
+        store = BasicStore()
+        player: dict[str, object] = {"name": "Alice", "bag": {"coins": 3}}
+        store.set("player", player)
+        bag = player["bag"]
+        assert isinstance(bag, dict)
+        bag["coins"] = 99  # type: ignore[index]
+        assert store.get("player") == {"name": "Alice", "bag": {"coins": 3}}
+
+    def test_changing_the_value_from_get_leaves_the_store_alone(self) -> None:
+        """Hand back a copy from get(), so editing it can't change the store."""
+        store = BasicStore()
+        store.set("team", {"names": ["Alice"]})
+        team = store.get("team")
+        assert isinstance(team, dict)
+        names = team["names"]
+        assert isinstance(names, list)
+        names.append("Bob")  # type: ignore[union-attr]
+        assert store.get("team") == {"names": ["Alice"]}
+
+    def test_changing_the_value_from_get_or_default_leaves_the_store_alone(self) -> None:
+        """Hand back a copy from get_or_default() too."""
+        store = BasicStore()
+        store.set("names", ["Alice"])
+        names = store.get_or_default("names")
+        assert isinstance(names, list)
+        names.append("Bob")
+        assert store.get("names") == ["Alice"]
+
+    def test_changing_to_dict_values_leaves_the_store_alone(self) -> None:
+        """Copy the values inside to_dict(), not just the outer dict."""
+        store = BasicStore()
+        store.set("names", ["Alice"])
+        names = store.to_dict()["names"]
+        assert isinstance(names, list)
+        names.append("Bob")
+        assert store.get("names") == ["Alice"]
+
+    def test_check_storable_cannot_be_dodged_by_changing_the_value_later(
+        self, tmp_path: Path
+    ) -> None:
+        """Slip a set into the list after set(): the store never sees it, so saving works."""
+        store = BasicStore()
+        sneaky: list[object] = [1]
+        store.set("k", sneaky)
+        sneaky.append({1, 2})
+        from_get = store.get("k")
+        assert isinstance(from_get, list)
+        from_get.append({3, 4})
+        save_store(store, tmp_path / "store.json")
+        assert load_store(tmp_path / "store.json").get("k") == [1]

@@ -23,7 +23,7 @@ import threading
 import time
 
 from pykv.errors import KeyExpiredError, KeyNotFoundError
-from pykv.types import StorableValue, check_storable
+from pykv.types import StorableValue, copy_stored, storable_copy
 
 
 class TTLStore:
@@ -77,7 +77,9 @@ class TTLStore:
         """Store a value with an optional time-to-live.
 
         Like putting milk in the fridge with an expiration sticker.
-        If you do not provide a TTL, the item never expires.
+        If you do not provide a TTL, the item never expires. Like
+        ``BasicStore.set``, the store keeps its own copy of the value, so
+        changing your list or dict afterwards doesn't change the store.
 
         Args:
             key: The name to store the value under.
@@ -89,9 +91,9 @@ class TTLStore:
                 supported type (the same check ``BasicStore.set`` makes).
 
         """
-        check_storable(value)
+        stored = storable_copy(value)
         with self._lock:
-            self._data[key] = value
+            self._data[key] = stored
             if ttl is not None:
                 self._expiry[key] = time.monotonic() + ttl
             elif key in self._expiry:
@@ -104,7 +106,8 @@ class TTLStore:
         Like reaching into the fridge -- if the milk has expired,
         the fridge throws it away and tells you it is gone. PyKV even
         tells you *which* happened: the key never existed, or it existed
-        but its timer ran out.
+        but its timer ran out. A list or dict comes back as a copy, so
+        changing it can't change the store.
 
         Args:
             key: The name to look up.
@@ -122,7 +125,7 @@ class TTLStore:
                 raise KeyNotFoundError(key)
             if self._evict_if_expired(key):
                 raise KeyExpiredError(key)
-            return self._data[key]
+            return copy_stored(self._data[key])
 
     def get_or_default(self, key: str, default: StorableValue = None) -> StorableValue:
         """Retrieve a value, returning a default if missing or expired.
@@ -143,7 +146,7 @@ class TTLStore:
                 return default
             if self._evict_if_expired(key):
                 return default
-            return self._data[key]
+            return copy_stored(self._data[key])
 
     def delete(self, key: str) -> bool:
         """Remove a key and its value from the store.
@@ -266,4 +269,4 @@ class TTLStore:
             for k in expired:
                 del self._data[k]
                 del self._expiry[k]
-            return dict(self._data)
+            return {key: copy_stored(value) for key, value in self._data.items()}

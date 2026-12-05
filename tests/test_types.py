@@ -3,7 +3,13 @@
 import pytest
 
 from pykv.errors import SerializationError
-from pykv.types import StorableValue, check_storable, deserialize_value, serialize_value
+from pykv.types import (
+    StorableValue,
+    check_storable,
+    deserialize_value,
+    serialize_value,
+    storable_copy,
+)
 
 EXPECTED_INT = 42
 EXPECTED_FLOAT = 3.14
@@ -202,3 +208,46 @@ class TestRoundTrip:
         record = serialize_value(value)  # type: ignore[arg-type]
         result = deserialize_value(record)
         assert result == value
+
+
+class TestStorableCopy:
+    """Test storable_copy, which checks a value and copies it in one pass."""
+
+    def test_copy_is_equal_but_shares_nothing(self) -> None:
+        """Return an equal value whose lists and dicts are all new."""
+        inner = [1, 2]
+        value: StorableValue = {"a": inner, "b": {"c": None}}
+        copied = storable_copy(value)
+        assert copied == value
+        assert copied is not value
+        assert isinstance(copied, dict)
+        assert copied["a"] is not inner
+
+    def test_the_same_list_twice_becomes_two_copies(self) -> None:
+        """Copy a list used in two places into two separate lists."""
+        shared = [1]
+        copied = storable_copy([shared, shared])
+        assert copied == [[1], [1]]
+        assert isinstance(copied, list)
+        assert copied[0] is not copied[1]
+
+    @pytest.mark.parametrize("value", [(1, 2), [1, {2}], {"a": {1: "x"}}])
+    def test_refuses_what_check_storable_refuses(self, value: object) -> None:
+        """Raise the same SerializationError check_storable would."""
+        with pytest.raises(SerializationError, match="Cannot store"):
+            storable_copy(value)  # type: ignore[arg-type]
+
+    def test_refuses_a_list_that_contains_itself(self) -> None:
+        """Refuse a loop instead of copying forever."""
+        loop: list[object] = []
+        loop.append(loop)
+        with pytest.raises(SerializationError, match="contains itself"):
+            storable_copy(loop)
+
+    def test_refuses_a_value_nested_too_deeply(self) -> None:
+        """Refuse lists nested deeper than Python can follow."""
+        deep: list[object] = []
+        for _ in range(TOO_DEEP):
+            deep = [deep]
+        with pytest.raises(SerializationError, match="nested this deeply"):
+            storable_copy(deep)

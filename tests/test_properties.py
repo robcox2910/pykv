@@ -18,6 +18,7 @@ The step-by-step check of ``BasicStore`` against a plain dict lives in
 import json
 import tempfile
 from pathlib import Path
+from typing import cast
 
 from hypothesis import given
 from hypothesis import strategies as st
@@ -111,3 +112,33 @@ def test_any_json_on_disk_load_or_raise_persistence_error(document: object) -> N
         path = Path(folder) / "store.json"
         path.write_text(json.dumps(document), encoding="utf-8")
         load_or_refuse(path)
+
+
+# --- Private copies: changes outside the store never reach inside -----------
+
+
+def spoil(value: object) -> None:
+    """Change every list and dict inside ``value`` in place, adding a piece that can't be saved."""
+    if isinstance(value, list):
+        items = cast("list[object]", value)
+        for item in items:
+            spoil(item)
+        items.append({"not saveable"})
+    elif isinstance(value, dict):
+        entries = cast("dict[object, object]", value)
+        for item in entries.values():
+            spoil(item)
+        entries[0] = {"not saveable"}
+
+
+@given(key=any_keys(), value=any_values())
+def test_changing_values_outside_the_store_never_changes_it(key: str, value: StorableValue) -> None:
+    """Spoiling the value you set, or the value you got, leaves the stored value as it was."""
+    store = BasicStore()
+    store.set(key, value)
+    before = repr(store.get(key))
+    spoil(value)
+    spoil(store.get(key))
+    assert repr(store.get(key)) == before
+    with tempfile.TemporaryDirectory() as folder:
+        save_store(store, Path(folder) / "store.json")

@@ -107,3 +107,18 @@ class TestBatchSetRejectsUnsaveableValues:
         with pytest.raises(SerializationError, match="Cannot store"):
             batch_set(store, {"name": "Alice", "pets": {"cat", "dog"}})  # type: ignore[dict-item]
         assert store.size() == 0
+
+
+class TestBatchKeepsItsOwnCopy:
+    """Test that batch_set and batch_get go through the store's copying."""
+
+    def test_changes_before_and_after_never_reach_the_store(self) -> None:
+        """Change the batch you set and the batch you got: the stored value stays put."""
+        store = BasicStore()
+        names: list[object] = ["Alice"]
+        batch_set(store, {"team": names})
+        names.append("Bob")
+        from_get = batch_get(store, ["team"])["team"]
+        assert isinstance(from_get, list)
+        from_get.append("Carol")
+        assert store.get("team") == ["Alice"]
