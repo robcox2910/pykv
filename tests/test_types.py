@@ -1,4 +1,4 @@
-"""Tests for value type handling and serialization."""
+"""Tests for value type handling and serialisation."""
 
 import pytest
 
@@ -18,40 +18,40 @@ TOO_DEEP = 100_000
 
 
 class TestSerializeValue:
-    """Test serializing Python values to storable format."""
+    """Test serialising Python values to storable format."""
 
     def test_serialize_string(self) -> None:
-        """Serialize a string value."""
+        """Serialise a string value."""
         result = serialize_value("hello")
         assert result == {"type": "str", "data": "hello"}
 
     def test_serialize_int(self) -> None:
-        """Serialize an integer value."""
+        """Serialise an integer value."""
         result = serialize_value(42)
         assert result == {"type": "int", "data": 42}
 
     def test_serialize_float(self) -> None:
-        """Serialize a float value."""
+        """Serialise a float value."""
         result = serialize_value(3.14)
         assert result == {"type": "float", "data": 3.14}
 
     def test_serialize_bool(self) -> None:
-        """Serialize a boolean value."""
+        """Serialise a boolean value."""
         result = serialize_value(True)
         assert result == {"type": "bool", "data": True}
 
     def test_serialize_none(self) -> None:
-        """Serialize None."""
+        """Serialise None."""
         result = serialize_value(None)
         assert result == {"type": "NoneType", "data": None}
 
     def test_serialize_list(self) -> None:
-        """Serialize a list value."""
+        """Serialise a list value."""
         result = serialize_value([1, 2, 3])
         assert result == {"type": "list", "data": [1, 2, 3]}
 
     def test_serialize_dict(self) -> None:
-        """Serialize a dict value."""
+        """Serialise a dict value."""
         result = serialize_value({"a": 1})
         assert result == {"type": "dict", "data": {"a": 1}}
 
@@ -123,40 +123,40 @@ class TestCheckStorable:
 
 
 class TestDeserializeValue:
-    """Test deserializing stored format back to Python values."""
+    """Test deserialising stored format back to Python values."""
 
     def test_deserialize_string(self) -> None:
-        """Deserialize a string record."""
+        """Deserialise a string record."""
         result = deserialize_value({"type": "str", "data": "hello"})
         assert result == "hello"
 
     def test_deserialize_int(self) -> None:
-        """Deserialize an integer record."""
+        """Deserialise an integer record."""
         result = deserialize_value({"type": "int", "data": EXPECTED_INT})
         assert result == EXPECTED_INT
 
     def test_deserialize_float(self) -> None:
-        """Deserialize a float record."""
+        """Deserialise a float record."""
         result = deserialize_value({"type": "float", "data": EXPECTED_FLOAT})
         assert result == EXPECTED_FLOAT
 
     def test_deserialize_bool(self) -> None:
-        """Deserialize a boolean record."""
+        """Deserialise a boolean record."""
         result = deserialize_value({"type": "bool", "data": True})
         assert result is True
 
     def test_deserialize_none(self) -> None:
-        """Deserialize a None record."""
+        """Deserialise a None record."""
         result = deserialize_value({"type": "NoneType", "data": None})
         assert result is None
 
     def test_deserialize_list(self) -> None:
-        """Deserialize a list record."""
+        """Deserialise a list record."""
         result = deserialize_value({"type": "list", "data": [1, 2]})
         assert result == [1, 2]
 
     def test_deserialize_dict(self) -> None:
-        """Deserialize a dict record."""
+        """Deserialise a dict record."""
         result = deserialize_value({"type": "dict", "data": {"a": 1}})
         assert result == {"a": 1}
 
@@ -187,7 +187,7 @@ class TestDeserializeValue:
 
 
 class TestRoundTrip:
-    """Test serializing and then deserializing preserves the value."""
+    """Test serialising and then deserialising preserves the value."""
 
     @pytest.mark.parametrize(
         "value",
@@ -204,7 +204,7 @@ class TestRoundTrip:
         ids=["str", "int", "float", "true", "false", "none", "list", "dict"],
     )
     def test_round_trip(self, value: object) -> None:
-        """Serialize and deserialize a value, expecting the same result."""
+        """Serialise and deserialise a value, expecting the same result."""
         record = serialize_value(value)  # type: ignore[arg-type]
         result = deserialize_value(record)
         assert result == value

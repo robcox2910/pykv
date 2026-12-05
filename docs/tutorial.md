@@ -17,7 +17,7 @@ when you start up.
 
 Make a new file called `kv_store.py` and build it up as you go.
 
-## Step 1: Start with a dictionary
+## Step 1: Start with a Dictionary
 
 The store keeps its data in an ordinary dictionary, the in-memory
 phonebook. It also remembers the path of a log file, and if that file
@@ -38,7 +38,7 @@ class KVStore:
             self._replay()
 ```
 
-## Step 2: Write every change down first
+## Step 2: Write Every Change Down First
 
 Every time you set a value, add one line to the end of the log describing
 the change, then update the dictionary. Writing to the log *first* means
@@ -70,7 +70,7 @@ end, which is why it's called an append-only log:
 ```
 <!-- fmt:on -->
 
-## Step 3: Survive a restart
+## Step 3: Survive a Restart
 
 When the store starts up, it reads the log from top to bottom and does
 each change again, in order. Later notes overwrite earlier ones, so the
@@ -90,7 +90,7 @@ dictionary ends up exactly as it was when the program stopped:
 ```
 <!-- fmt:on -->
 
-## Step 4: Deleting needs a note too
+## Step 4: Deleting Needs a Note Too
 
 You can't delete a key by just removing it from the dictionary: the next
 time the store starts, replaying the log would bring it straight back.
@@ -126,7 +126,7 @@ Open `pets.log` and you'll see one line per change:
 {"op": "delete", "key": "tom"}
 ```
 
-## Step 5: Tidy the log
+## Step 5: Tidy the Log
 
 The log only ever grows. Change the same key a thousand times and the log
 has a thousand lines, even though only the last one matters, and
@@ -148,7 +148,7 @@ in the middle can't leave you with half a log:
 ```
 <!-- fmt:on -->
 
-## The whole program
+## The Whole Program
 
 Here's everything together, with a demo at the bottom that writes some
 changes, "restarts" by making a new store from the same file, then
@@ -242,7 +242,7 @@ The second store had never seen any of those `set` calls, yet it knew rex
 was now a puppy and tom was gone, all by replaying the log. Compaction
 then squashed four lines down to the one that still matters.
 
-## Make it better
+## Make It Better
 
 Your store works, but real ones handle a lot more. PyKV, the full project
 these docs describe, shows several of the next steps:

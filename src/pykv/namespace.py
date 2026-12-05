@@ -4,7 +4,7 @@ Imagine a giant filing cabinet at school. Instead of throwing all papers
 into one big pile, you have folders: "math", "science", "english".
 When you put a paper in the "math" folder, its full label becomes
 "math:homework1". Namespaces work the same way -- they stamp the folder
-name and a ``:`` onto every key so you can organize your data into groups.
+name and a ``:`` onto every key so you can organise your data into groups.
 
 Folders can sit inside folders: "users:admin" is a folder inside "users".
 So ``:`` is the *separator* that splits folder names from paper names, and
@@ -41,7 +41,7 @@ SEPARATOR = ":"
 class Namespace:
     """A wrapper that files every key inside one named folder.
 
-    Like having your own labeled folder in a shared filing cabinet.
+    Like having your own labelled folder in a shared filing cabinet.
     Everything you store goes into your folder, and when you search
     for something, you only look in your folder -- never inside the
     folders nested in it, and never in anyone else's.
@@ -107,7 +107,7 @@ class Namespace:
     def set(self, key: str, value: StorableValue) -> None:
         """Store a value, filing it inside this namespace's folder.
 
-        Like dropping a paper into your own labeled folder -- the folder
+        Like dropping a paper into your own labelled folder -- the folder
         name is stamped onto the key automatically.
 
         Args:
