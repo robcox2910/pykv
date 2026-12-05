@@ -2,7 +2,7 @@
 
 An educational key-value store built from scratch in Python.
 
-Part of the [PyLearn](https://github.com/robcox2910) series — learning computer science by building real tools.
+Part of the [From scratch in Python](https://robcox2910.github.io/) series — learning computer science by building real tools.
 
 ## What Is a Key-Value Store?
 
@@ -26,7 +26,7 @@ from pykv.store import BasicStore
 
 store = BasicStore()
 store.set("greeting", "hello")
-print(store.get("greeting"))  # "hello"
+print(store.get("greeting"))  # hello
 ```
 
 ## Releasing

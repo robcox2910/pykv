@@ -8,7 +8,7 @@ When you search for files on your computer, you can use wildcards:
 - `photo_?.jpg` finds `photo_1.jpg`, `photo_2.jpg`, etc.
 - `report_[abc].pdf` finds `report_a.pdf`, `report_b.pdf`, `report_c.pdf`
 
-PyKV uses the same glob patterns to search through your keys!
+These wildcard patterns are called glob patterns. PyKV uses the same glob patterns to search through your keys! Matching is case-sensitive, so `user:*` won't find `USER:alice`.
 
 ## Wildcard Reference
 
@@ -75,3 +75,7 @@ api.set("users", "[...]")
 # Find all cached pages
 match_keys(store, "cache:page:*")  # ["cache:page:about", "cache:page:home"]
 ```
+
+## Next Up
+
+Next: how we check all of this works for any input. Head to [Property Testing](../property-testing.md).

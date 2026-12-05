@@ -54,7 +54,7 @@ store.get("flash")          # Raises KeyExpiredError!
 store.exists("flash")       # False
 ```
 
-The expired key is cleaned up automatically -- like the milk being thrown away.
+The expired key is cleaned up automatically -- like the milk being thrown away. PyKV doesn't run a timer in the background to do this. It checks the date whenever you touch the key (with `get`, `exists`, `keys`, `size` and so on) and throws it out then.
 
 ### Expired vs. never existed
 
@@ -87,3 +87,7 @@ store.set("session", "abc123", ttl=60.0)
 # ... 30 seconds later, user is still active ...
 store.set("session", "abc123", ttl=60.0)  # Timer resets to 60 seconds
 ```
+
+## Next Up
+
+Next: what kinds of values you can store. Head to [Data Types](types.md).

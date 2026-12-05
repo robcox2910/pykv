@@ -155,3 +155,7 @@ Two things work differently since v0.3.0, and neither one raises an error, so wa
 
 - The `:` is now always added for you. A prefix written without one, like `Namespace(store, "cache_")`, now files `x` as `cache_:x` instead of `cache_x`.
 - An old key with `:` in it, like `users:admin:alice` written through the `users` namespace, now belongs to the nested `users:admin` folder. The `users` folder's `keys()`, `size()` and `clear()` skip it; use `Namespace(store, "users:admin")` to reach it.
+
+## Next Up
+
+Next: working with many keys in one call. Head to [Batch Operations](batch.md).

@@ -52,13 +52,13 @@ nav:
   - Home: index.md
   - "Tutorial: Build Your Own": tutorial.md
   - "Basics: Get, Set, Delete": concepts/basics.md
-  - "Batch Operations: Working with Many Keys at Once": concepts/batch.md
-  - "Atomic Counters: Thread-Safe Counting": concepts/counters.md
-  - "Namespaces: Organizing Keys": concepts/namespaces.md
-  - "Pattern Matching: Finding Keys": concepts/patterns.md
-  - "Persistence: Saving to Disk": concepts/persistence.md
   - "TTL: Time-To-Live": concepts/ttl.md
   - Data Types: concepts/types.md
+  - "Persistence: Saving to Disk": concepts/persistence.md
+  - "Namespaces: Organizing Keys": concepts/namespaces.md
+  - "Batch Operations: Working with Many Keys at Once": concepts/batch.md
+  - "Atomic Counters: Thread-Safe Counting": concepts/counters.md
+  - "Pattern Matching: Finding Keys": concepts/patterns.md
   - Property Testing: property-testing.md
   # series-nav:start
   - The series:
