@@ -1,8 +1,8 @@
 # PyKV
 
-An educational key-value store built from scratch in Python.
+Build your own key-value store in Python, with expiring keys, saving to disk and thread-safe counters.
 
-Part of the [From scratch in Python](https://robcox2910.github.io/) series — learning computer science by building real tools.
+Part of the [From scratch in Python](https://robcox2910.github.io/) series.
 
 ## What Is a Key-Value Store?
 

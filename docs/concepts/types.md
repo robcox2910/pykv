@@ -1,3 +1,8 @@
+---
+title: "Data types: what a key-value store can hold"
+description: "Which Python values PyKV can store, how each one is labelled so it can be saved as JSON, and why tuples and sets are refused."
+---
+
 # Data Types
 
 ## The Backpack Analogy
@@ -32,11 +37,11 @@ store.set("hobbies", ["coding", "gaming"])    # list
 store.set("grades", {"math": 95, "sci": 88}) # dictionary
 ```
 
-## Serialization: How Values Get Saved
+## Serialisation: How Values Get Saved
 
-Serialization means turning a value into text (or bytes) so it can be
+Serialisation means turning a value into text (or bytes) so it can be
 written to a file, then turned back later. When you save your store to
-disk, each value is wrapped in a labeled box:
+disk, each value is wrapped in a labelled box:
 
 ```json
 {
@@ -65,7 +70,7 @@ PyKV supports the most common types. You cannot store:
 
 The rule reaches inside lists and dicts too: every piece of a value must be
 one of the supported types, however deep it's tucked away. That's because
-saving writes your store as JSON, and JSON has no tuples or sets and only
+saving writes your store as JSON (a plain-text way of writing down data), and JSON has no tuples or sets and only
 allows string keys. A tuple inside a list would come back from disk as a
 list, so PyKV refuses it rather than change your data behind your back.
 
@@ -108,6 +113,6 @@ The `at ['names'][1]` part is the path to the bad piece: inside the
 `batch_set` make the same check (`batch_set` checks every value before
 writing any of them), so whatever is in a store can always be saved.
 
-## Next Up
+## What's Next
 
 Next: saving your store to a file. Head to [Persistence](persistence.md).

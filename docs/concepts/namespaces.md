@@ -1,8 +1,13 @@
-# Namespaces: Organizing Keys
+---
+title: "Namespaces: folders for your keys"
+description: "How namespaces group keys like folders in a filing cabinet, why the : separator matters, and how folders can sit inside folders."
+---
+
+# Namespaces: Organising Keys
 
 ## The Filing Cabinet Analogy
 
-Imagine a giant filing cabinet at school. Instead of throwing all papers into one big pile, you organize them into labeled folders:
+Imagine a giant filing cabinet at school. Instead of throwing all papers into one big pile, you organise them into labelled folders:
 
 ```
 📁 math:homework1
@@ -12,7 +17,7 @@ Imagine a giant filing cabinet at school. Instead of throwing all papers into on
 📁 english:essay
 ```
 
-The folder name (`math`, `science`, `english`) is the **namespace**. The `:` between the folder name and the paper name is the **separator**. It keeps things organized so that `math:homework1` and `english:homework1` don't get mixed up.
+The folder name (`math`, `science`, `english`) is the **namespace**. The `:` between the folder name and the paper name is the **separator**. It keeps things organised so that `math:homework1` and `english:homework1` don't get mixed up.
 
 ## Creating a Namespace
 
@@ -156,6 +161,6 @@ Two things work differently since v0.3.0, and neither one raises an error, so wa
 - The `:` is now always added for you. A prefix written without one, like `Namespace(store, "cache_")`, now files `x` as `cache_:x` instead of `cache_x`.
 - An old key with `:` in it, like `users:admin:alice` written through the `users` namespace, now belongs to the nested `users:admin` folder. The `users` folder's `keys()`, `size()` and `clear()` skip it; use `Namespace(store, "users:admin")` to reach it.
 
-## Next Up
+## What's Next
 
 Next: working with many keys in one call. Head to [Batch Operations](batch.md).

@@ -1,3 +1,8 @@
+---
+title: "Time-to-live: keys that expire"
+description: "How a key-value store lets keys expire after a set time, like milk with a use-by date, and how PyKV tells an expired key from a missing one."
+---
+
 # TTL: Time-To-Live
 
 ## The Milk Expiration Date Analogy
@@ -45,18 +50,33 @@ store.ttl_remaining("permanent")  # None (lives forever)
 ```python
 import time
 
+from pykv import TTLStore
+from pykv.errors import KeyExpiredError
+
+store = TTLStore()
 store.set("flash", "now you see me", ttl=1.0)
-store.get("flash")          # "now you see me"
+print(store.get("flash"))
 
-time.sleep(2)               # Wait for expiration...
+time.sleep(2)  # Wait for the timer to run out...
 
-store.get("flash")          # Raises KeyExpiredError!
-store.exists("flash")       # False
+try:
+    store.get("flash")
+except KeyExpiredError as e:
+    print(e)
+print(store.exists("flash"))
+```
+
+Output:
+
+```
+now you see me
+Key has expired: 'flash'
+False
 ```
 
 The expired key is cleaned up automatically -- like the milk being thrown away. PyKV doesn't run a timer in the background to do this. It checks the date whenever you touch the key (with `get`, `exists`, `keys`, `size` and so on) and throws it out then.
 
-### Expired vs. never existed
+### Expired vs. Never Existed
 
 PyKV tells you *why* a lookup failed with two different errors:
 
@@ -88,6 +108,6 @@ store.set("session", "abc123", ttl=60.0)
 store.set("session", "abc123", ttl=60.0)  # Timer resets to 60 seconds
 ```
 
-## Next Up
+## What's Next
 
 Next: what kinds of values you can store. Head to [Data Types](types.md).

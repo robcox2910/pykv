@@ -48,13 +48,16 @@ or never happened.
 Each line is a little JSON note, and lines only ever get added to the
 end, which is why it's called an append-only log:
 
+<!-- fmt:off -->
 ```python
     def _append(self, entry):
         """Write one change to the end of the log."""
         with self.path.open("a") as log:
             log.write(json.dumps(entry) + "\n")
 ```
+<!-- fmt:on -->
 
+<!-- fmt:off -->
 ```python
     def set(self, key, value):
         """Store a value under a key, writing it to the log first."""
@@ -65,6 +68,7 @@ end, which is why it's called an append-only log:
         """Look up a key, or return the default if it isn't there."""
         return self.data.get(key, default)
 ```
+<!-- fmt:on -->
 
 ## Step 3: Survive a restart
 
@@ -72,6 +76,7 @@ When the store starts up, it reads the log from top to bottom and does
 each change again, in order. Later notes overwrite earlier ones, so the
 dictionary ends up exactly as it was when the program stopped:
 
+<!-- fmt:off -->
 ```python
     def _replay(self):
         """Rebuild the dictionary by replaying every change in the log."""
@@ -83,6 +88,7 @@ dictionary ends up exactly as it was when the program stopped:
                 else:
                     self.data.pop(entry["key"], None)
 ```
+<!-- fmt:on -->
 
 ## Step 4: Deleting needs a note too
 
@@ -91,6 +97,7 @@ time the store starts, replaying the log would bring it straight back.
 So a delete is a change like any other, and gets its own note in the
 log. Databases call that note a *tombstone*:
 
+<!-- fmt:off -->
 ```python
     def delete(self, key):
         """Remove a key, leaving a note in the log so it stays deleted."""
@@ -98,6 +105,7 @@ log. Databases call that note a *tombstone*:
             self._append({"op": "delete", "key": key})
             del self.data[key]
 ```
+<!-- fmt:on -->
 
 Try four changes:
 
@@ -128,6 +136,7 @@ fresh log holding just the current values, then swap it in.
 Writing to a temporary file and then replacing the old one means a crash
 in the middle can't leave you with half a log:
 
+<!-- fmt:off -->
 ```python
     def compact(self):
         """Rewrite the log so it holds only the current values."""
@@ -137,6 +146,7 @@ in the middle can't leave you with half a log:
                 log.write(json.dumps({"op": "set", "key": key, "value": value}) + "\n")
         temp.replace(self.path)
 ```
+<!-- fmt:on -->
 
 ## The whole program
 
