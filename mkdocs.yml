@@ -50,6 +50,7 @@ markdown_extensions:
 
 nav:
   - Home: index.md
+  - "Tutorial: Build Your Own": tutorial.md
   - "Basics: Get, Set, Delete": concepts/basics.md
   - "Batch Operations: Working with Many Keys at Once": concepts/batch.md
   - "Atomic Counters: Thread-Safe Counting": concepts/counters.md

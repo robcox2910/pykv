@@ -70,6 +70,10 @@ print(store.get("inventory"))     # ["sword", "shield", "potion"]
 
 ## Next Steps
 
+Want to build one yourself first? The
+[step-by-step tutorial](tutorial.md) has you write a key-value store that
+survives a restart, in about 60 lines of plain Python.
+
 Ready to dive deeper? Check out the concepts:
 
 1. [Basics](concepts/basics.md) -- Get, Set, Delete
