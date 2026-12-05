@@ -44,21 +44,28 @@ def _cannot_store(reason: str) -> SerializationError:
     return SerializationError(f"Cannot store {reason}. Supported types: {supported}")
 
 
-def _check_piece(value: object, path: str, open_containers: set[int]) -> None:
-    """Check one piece of a value, then every piece inside it.
+def _copy_piece(value: object, path: str, open_containers: set[int]) -> object:
+    """Check one piece of a value, and every piece inside it, while copying it.
+
+    Plain pieces (text, numbers, True/False, None) can never change, so they
+    are used as they are. Every list and dict is rebuilt, so the copy shares
+    nothing that could be changed with the original.
 
     Args:
-        value: The piece to check.
+        value: The piece to check and copy.
         path: Where the piece sits inside the whole value, like ``['team'][1]``.
         open_containers: The ids of the lists and dicts we are inside right now,
             so a list that contains itself is caught instead of looping forever.
+
+    Returns:
+        A copy of the piece.
 
     Raises:
         SerializationError: If the piece, or anything inside it, can't be saved.
 
     """
     if type(value) in _PLAIN_TYPES:
-        return
+        return value
     if type(value) not in (list, dict):
         reason = f"a value of type {type(value).__name__!r}{_where(path)}"
         raise _cannot_store(reason)
@@ -67,16 +74,71 @@ def _check_piece(value: object, path: str, open_containers: set[int]) -> None:
         reason = f"a value that contains itself{_where(path)}"
         raise _cannot_store(reason)
     open_containers.add(container_id)
+    copied: object
     if isinstance(value, list):
-        for index, item in enumerate(cast("list[object]", value)):
-            _check_piece(item, f"{path}[{index}]", open_containers)
+        copied = [
+            _copy_piece(item, f"{path}[{index}]", open_containers)
+            for index, item in enumerate(cast("list[object]", value))
+        ]
     else:
+        new_dict: dict[str, object] = {}
         for key, item in cast("dict[object, object]", value).items():
             if not isinstance(key, str):
                 reason = f"a dict with key {key!r}{_where(path)}: keys must be strings"
                 raise _cannot_store(reason)
-            _check_piece(item, f"{path}[{key!r}]", open_containers)
+            new_dict[key] = _copy_piece(item, f"{path}[{key!r}]", open_containers)
+        copied = new_dict
     open_containers.discard(container_id)
+    return copied
+
+
+def storable_copy(value: StorableValue) -> StorableValue:
+    """Check a value can be saved, and return a copy of it that shares nothing.
+
+    Like a guard at the backpack zip who checks every item and then packs a
+    photocopy, so you can scribble on your own sheet afterwards without
+    changing what's in the backpack. ``set`` stores this copy, which is why
+    nothing you do to your list or dict later can sneak an unsaveable piece
+    past the check.
+
+    Args:
+        value: The value to check and copy, including everything nested inside it.
+
+    Returns:
+        An equal value whose lists and dicts are all brand new.
+
+    Raises:
+        SerializationError: If the value, or anything inside it, is not a
+            supported type, or a dict key is not a string. The message says
+            where the bad piece is, like ``at ['team'][1]``.
+
+    """
+    try:
+        return cast("StorableValue", _copy_piece(value, "", set()))
+    except RecursionError as exc:
+        msg = "Cannot store a value nested this deeply"
+        raise SerializationError(msg) from exc
+
+
+def copy_stored(value: StorableValue) -> StorableValue:
+    """Return a copy of a value that is already inside a store.
+
+    Like handing out a photocopy instead of the original page: ``get`` uses
+    it so that changing what you got back can't change the store. The value
+    was checked when it went in, so this skips the checks and only copies.
+
+    Args:
+        value: A value the store holds (already checked by ``storable_copy``).
+
+    Returns:
+        An equal value whose lists and dicts are all brand new.
+
+    """
+    if type(value) is list:
+        return [copy_stored(cast("StorableValue", item)) for item in value]
+    if type(value) is dict:
+        return {key: copy_stored(cast("StorableValue", item)) for key, item in value.items()}
+    return value
 
 
 def check_storable(value: StorableValue) -> None:
@@ -86,7 +148,8 @@ def check_storable(value: StorableValue) -> None:
     JSON has no tuples or sets and only allows string keys, so a tuple tucked
     inside a list would come back as a list. Checking here means the mistake is
     reported by ``set``, where you made it, instead of much later by
-    ``save_store``.
+    ``save_store``. (``set`` itself calls ``storable_copy``, which makes the
+    same check while it copies.)
 
     Args:
         value: The value to check, including everything nested inside it.
@@ -97,11 +160,7 @@ def check_storable(value: StorableValue) -> None:
             where the bad piece is, like ``at ['team'][1]``.
 
     """
-    try:
-        _check_piece(value, "", set())
-    except RecursionError as exc:
-        msg = "Cannot store a value nested this deeply"
-        raise SerializationError(msg) from exc
+    storable_copy(value)
 
 
 def serialize_value(value: StorableValue) -> dict[str, object]:

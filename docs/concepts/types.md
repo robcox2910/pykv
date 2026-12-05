@@ -113,6 +113,62 @@ The `at ['names'][1]` part is the path to the bad piece: inside the
 `batch_set` make the same check (`batch_set` checks every value before
 writing any of them), so whatever is in a store can always be saved.
 
+## The Store Keeps Its Own Copy
+
+Lists and dicts can be changed after you make them. If the store kept the
+very same list you handed it, you could change that list later and the
+store's contents would change behind its back, check or no check. So,
+like a librarian who photocopies your page instead of keeping your
+original, the store keeps its own copy, and `get` hands you a fresh copy
+of that:
+
+```python
+from pykv import BasicStore, save_store
+
+store = BasicStore()
+
+team = ["Alice"]
+store.set("team", team)
+team.append({"Bob"})        # {"Bob"} is a Python set, which set() refuses
+print(store.get("team"))
+
+copy = store.get("team")
+copy.append("Carol")
+print(store.get("team"))
+
+copy.remove("Alice")
+store.set("team", copy)     # call set() again to save a change
+print(store.get("team"))
+
+save_store(store, "team.json")
+print("saved")
+```
+
+Output:
+
+```
+['Alice']
+['Alice']
+['Carol']
+saved
+```
+
+The set added to `team` never reaches the store, so the save still works.
+Changing the list you got back doesn't change the store either, until you
+`set` it again.
+
+| You do this | The store |
+|-------------|-----------|
+| change a list after `set` | doesn't notice: it has its own copy |
+| change a list you got from `get` | doesn't notice: you have your own copy |
+| `set` the changed list | stores (a copy of) the new value, after checking it |
+
+`TTLStore`, `Namespace`, `batch_set`, `batch_get`, `get_or_default`,
+`match_items` and `to_dict` all work the same way. Copying takes a little
+time: the bigger the list or dict, the longer `set` and `get` take.
+Text, numbers, `True`/`False` and `None` can't be changed, so they're
+never copied.
+
 ## What's Next
 
 Next: saving your store to a file. Head to [Persistence](persistence.md).

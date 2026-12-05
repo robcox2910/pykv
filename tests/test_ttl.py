@@ -215,3 +215,24 @@ class TestTTLStoreRejectsUnsaveableValues:
         assert not store.exists("bad")
         with pytest.raises(KeyNotFoundError):
             store.ttl_remaining("bad")
+
+
+class TestTTLStoreKeepsItsOwnCopy:
+    """Test that TTLStore keeps a private copy, like BasicStore."""
+
+    def test_changing_the_list_after_set_leaves_the_store_alone(self) -> None:
+        """Keep the value as it was at set(), timer or not."""
+        store = TTLStore()
+        names: list[object] = ["Alice"]
+        store.set("names", names, ttl=LONG_TTL)
+        names.append("Bob")
+        assert store.get("names") == ["Alice"]
+
+    def test_changing_the_value_from_get_leaves_the_store_alone(self) -> None:
+        """Hand back copies from get(), get_or_default() and to_dict()."""
+        store = TTLStore()
+        store.set("names", ["Alice"])
+        for names in (store.get("names"), store.get_or_default("names"), store.to_dict()["names"]):
+            assert isinstance(names, list)
+            names.append("Bob")
+        assert store.get("names") == ["Alice"]

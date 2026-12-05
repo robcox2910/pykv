@@ -19,7 +19,7 @@ Example:
 import threading
 
 from pykv.errors import KeyNotFoundError
-from pykv.types import StorableValue, check_storable
+from pykv.types import StorableValue, copy_stored, storable_copy
 
 
 class BasicStore:
@@ -72,6 +72,10 @@ class BasicStore:
         hidden deep inside a list) is refused here, so the mistake shows up
         where you made it. A refused value leaves the store unchanged.
 
+        The store keeps its own copy, like a photocopy of your page. If you
+        change your list or dict afterwards, the stored value stays as it
+        was, so nothing unsaveable can sneak in after the check.
+
         Args:
             key: The name to store the value under.
             value: The data to store (string, number, list, dict, bool, or None).
@@ -80,20 +84,22 @@ class BasicStore:
             SerializationError: If the value, or anything inside it, can't be saved.
 
         """
-        check_storable(value)
+        stored = storable_copy(value)
         with self._lock:
-            self._data[key] = value
+            self._data[key] = stored
 
     def get(self, key: str) -> StorableValue:
         """Retrieve the value stored under the given key.
 
         Like looking up a name in your phonebook to find the number.
+        You get a copy of a list or dict, so changing it can't change the
+        store: call ``set`` again to save your changes.
 
         Args:
             key: The name to look up.
 
         Returns:
-            The value stored under the key.
+            A copy of the value stored under the key.
 
         Raises:
             KeyNotFoundError: If the key does not exist.
@@ -102,7 +108,7 @@ class BasicStore:
         with self._lock:
             if key not in self._data:
                 raise KeyNotFoundError(key)
-            return self._data[key]
+            return copy_stored(self._data[key])
 
     def get_or_default(self, key: str, default: StorableValue = None) -> StorableValue:
         """Retrieve a value, returning a default if the key is missing.
@@ -119,7 +125,9 @@ class BasicStore:
 
         """
         with self._lock:
-            return self._data.get(key, default)
+            if key not in self._data:
+                return default
+            return copy_stored(self._data[key])
 
     def delete(self, key: str) -> bool:
         """Remove a key and its value from the store.
@@ -193,11 +201,12 @@ class BasicStore:
         """Return a copy of all data as a plain dictionary.
 
         Like photocopying your entire phonebook so someone else can
-        read it without touching your original.
+        read it without touching your original. Every list and dict inside
+        is copied too, so nothing in the result is shared with the store.
 
         Returns:
             A dictionary containing all key-value pairs.
 
         """
         with self._lock:
-            return dict(self._data)
+            return {key: copy_stored(value) for key, value in self._data.items()}

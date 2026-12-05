@@ -63,6 +63,11 @@ To avoid the error, use `get_or_default`:
 store.get_or_default("nickname", "N/A")  # "N/A" (no error)
 ```
 
+The store keeps its own copy of every list and dict you give it, and
+`get` hands you a copy back, like a photocopy of a notebook page. Changing
+your copy doesn't change the store; call `set` again to save the change.
+[Data Types](types.md#the-store-keeps-its-own-copy) shows this in action.
+
 ## Deleting Values
 
 ```python
