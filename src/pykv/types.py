@@ -1,4 +1,4 @@
-"""Value type handling and serialization for PyKV.
+"""Value type handling and serialisation for PyKV.
 
 Imagine you have a backpack where you can store different things: books
 (strings), calculators (numbers), lists (shopping lists), and folders
@@ -18,7 +18,7 @@ from pykv.errors import SerializationError
 # The types that PyKV can store -- like the items allowed in your backpack.
 StorableValue = str | int | float | list[object] | dict[str, object] | bool | None
 
-# Map from type name string to actual Python type for deserialization.
+# Map from type name string to actual Python type for deserialisation.
 _TYPE_NAME_MAP: dict[str, type[object]] = {
     "str": str,
     "int": int,
@@ -171,7 +171,7 @@ def serialize_value(value: StorableValue) -> dict[str, object]:
     so you know how to unpack it later.
 
     Args:
-        value: The value to serialize. Must be a supported type.
+        value: The value to serialise. Must be a supported type.
 
     Returns:
         A dictionary with "type" and "data" keys.
@@ -188,7 +188,7 @@ def serialize_value(value: StorableValue) -> dict[str, object]:
 
 
 def deserialize_value(record: dict[str, object]) -> StorableValue:
-    """Convert a serialized dictionary back into a Python value.
+    """Convert a serialised dictionary back into a Python value.
 
     This is like reading the label on a box and unpacking the item
     inside so you can use it again.

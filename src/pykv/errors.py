@@ -24,7 +24,7 @@ class KeyNotFoundError(PyKVError):
     """
 
     def __init__(self, key: str) -> None:
-        """Initialize with the missing key name."""
+        """Initialise with the missing key name."""
         self.key = key
         super().__init__(f"Key not found: {key!r}")
 
@@ -37,13 +37,13 @@ class KeyExpiredError(PyKVError):
     """
 
     def __init__(self, key: str) -> None:
-        """Initialize with the expired key name."""
+        """Initialise with the expired key name."""
         self.key = key
         super().__init__(f"Key has expired: {key!r}")
 
 
 class SerializationError(PyKVError):
-    """Raise when a value cannot be serialized or deserialized.
+    """Raise when a value cannot be serialised or deserialised.
 
     Some things cannot be written down in a notebook. If you try to
     store something that PyKV cannot convert to a saveable format,

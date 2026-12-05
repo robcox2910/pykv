@@ -33,7 +33,7 @@ def match_keys(store: BasicStore, pattern: str) -> list[str]:
     Like searching your desk for sticky notes that match a description.
     Uses the same wildcards as file searches: ``*``, ``?``, ``[abc]``.
     Matching is always case-sensitive, so ``"User:*"`` will not match
-    ``"user:alice"`` -- the behavior is the same on every operating system.
+    ``"user:alice"`` -- the behaviour is the same on every operating system.
 
     Args:
         store: The store to search.
