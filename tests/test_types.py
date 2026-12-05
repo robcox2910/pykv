@@ -3,10 +3,12 @@
 import pytest
 
 from pykv.errors import SerializationError
-from pykv.types import deserialize_value, serialize_value
+from pykv.types import StorableValue, check_storable, deserialize_value, serialize_value
 
 EXPECTED_INT = 42
 EXPECTED_FLOAT = 3.14
+# Far deeper than Python's recursion limit (1000 by default).
+TOO_DEEP = 100_000
 
 
 class TestSerializeValue:
@@ -49,24 +51,69 @@ class TestSerializeValue:
 
     def test_serialize_unsupported_type_raises(self) -> None:
         """Raise SerializationError for unsupported types."""
-        with pytest.raises(SerializationError, match="Cannot serialize"):
+        with pytest.raises(SerializationError, match="Cannot store"):
             serialize_value(object())  # type: ignore[arg-type]
 
     def test_top_level_tuple_raises(self) -> None:
         """Reject a tuple stored directly (top-level guard)."""
-        with pytest.raises(SerializationError, match="Cannot serialize"):
+        with pytest.raises(SerializationError, match="Cannot store"):
             serialize_value((1, 2))  # type: ignore[arg-type]
 
-    def test_nested_tuple_is_coerced_to_list(self) -> None:
-        """Document that tuples inside a list are silently coerced to lists."""
-        # JSON has no tuples, so nested tuples become lists on the round-trip.
-        result = serialize_value([(1, 2), (3, 4)])
-        assert result == {"type": "list", "data": [[1, 2], [3, 4]]}
+    def test_nested_tuple_raises(self) -> None:
+        """Reject a tuple tucked inside a list, rather than quietly turning it into a list."""
+        with pytest.raises(SerializationError, match=r"'tuple' at \[0\]"):
+            serialize_value([(1, 2), (3, 4)])
 
-    def test_nested_non_string_keys_coerced_to_strings(self) -> None:
-        """Document that non-string dict keys are silently coerced to strings."""
-        result = serialize_value({1: "a", 2: "b"})  # type: ignore[dict-item]
-        assert result == {"type": "dict", "data": {"1": "a", "2": "b"}}
+    def test_nested_non_string_keys_raise(self) -> None:
+        """Reject a dict key that isn't text, rather than quietly turning it into text."""
+        with pytest.raises(SerializationError, match="key 1"):
+            serialize_value({1: "a", 2: "b"})  # type: ignore[dict-item]
+
+    def test_nested_set_raises(self) -> None:
+        """Reject a set nested deep inside dicts and lists, naming where it is."""
+        with pytest.raises(SerializationError, match=r"'set' at \['team'\]\[1\]"):
+            serialize_value({"team": ["Alice", {"Bob"}]})
+
+
+class TestCheckStorable:
+    """Test the check that set() uses to refuse values that could never be saved."""
+
+    @pytest.mark.parametrize(
+        "value",
+        ["hi", 42, 3.14, float("inf"), True, None, [1, [2, {"a": None}]], {"a": {"b": [1.5]}}],
+    )
+    def test_accepts_saveable_values(self, value: StorableValue) -> None:
+        """Accept every supported type, however deeply lists and dicts are nested."""
+        check_storable(value)
+
+    @pytest.mark.parametrize(
+        "value",
+        [(1, 2), {1, 2}, frozenset([1]), b"bytes", object(), [1, (2, 3)], {"a": {1: "x"}}],
+    )
+    def test_rejects_unsaveable_values(self, value: object) -> None:
+        """Reject tuples, sets, bytes, objects and non-text keys, at any depth."""
+        with pytest.raises(SerializationError, match="Cannot store"):
+            check_storable(value)  # type: ignore[arg-type]
+
+    def test_rejects_a_list_that_contains_itself(self) -> None:
+        """Reject a list that holds itself, which JSON could never write out."""
+        loop: list[object] = []
+        loop.append(loop)
+        with pytest.raises(SerializationError, match="contains itself"):
+            check_storable(loop)
+
+    def test_rejects_a_value_nested_too_deeply(self) -> None:
+        """Reject lists nested so deep that Python runs out of room to check them."""
+        deep: list[object] = []
+        for _ in range(TOO_DEEP):
+            deep = [deep]
+        with pytest.raises(SerializationError, match="nested this deeply"):
+            check_storable(deep)
+
+    def test_accepts_the_same_list_twice(self) -> None:
+        """Accept one list used in two places: that's sharing, not a loop."""
+        shared = [1, 2]
+        check_storable([shared, shared])
 
 
 class TestDeserializeValue:

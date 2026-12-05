@@ -4,7 +4,7 @@ import threading
 
 import pytest
 
-from pykv.errors import KeyNotFoundError
+from pykv.errors import KeyNotFoundError, SerializationError
 from pykv.store import BasicStore
 
 EXPECTED_AGE = 13
@@ -190,3 +190,23 @@ class TestBasicStoreThreadSafety:
 
         expected_size = 400
         assert store.size() == expected_size
+
+
+class TestBasicStoreRejectsUnsaveableValues:
+    """Test that set() refuses values that save_store could never write out."""
+
+    @pytest.mark.parametrize("value", [(1, 2), {1, 2}, [{"a"}], {"scores": {1: "a"}}])
+    def test_set_rejects_value(self, value: object) -> None:
+        """Raise SerializationError at set() and leave the store unchanged."""
+        store = BasicStore()
+        with pytest.raises(SerializationError, match="Cannot store"):
+            store.set("bad", value)  # type: ignore[arg-type]
+        assert not store.exists("bad")
+
+    def test_rejected_value_keeps_the_old_one(self) -> None:
+        """Keep the previous value when a new one is refused."""
+        store = BasicStore()
+        store.set("point", [1, 2])
+        with pytest.raises(SerializationError):
+            store.set("point", (3, 4))  # type: ignore[arg-type]
+        assert store.get("point") == [1, 2]

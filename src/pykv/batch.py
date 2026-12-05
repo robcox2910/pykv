@@ -20,7 +20,7 @@ Example:
 """
 
 from pykv.store import BasicStore
-from pykv.types import StorableValue
+from pykv.types import StorableValue, check_storable
 
 
 def batch_set(store: BasicStore, items: dict[str, StorableValue]) -> None:
@@ -33,7 +33,14 @@ def batch_set(store: BasicStore, items: dict[str, StorableValue]) -> None:
         store: The store to write to.
         items: A dictionary of key-value pairs to set.
 
+    Raises:
+        SerializationError: If any value can't be saved. Every value is
+            checked before the first one is written, so a bad value means
+            nothing in the batch is stored.
+
     """
+    for value in items.values():
+        check_storable(value)
     for key, value in items.items():
         store.set(key, value)
 

@@ -3,7 +3,7 @@
 import pytest
 
 from pykv.batch import batch_delete, batch_exists, batch_get, batch_set
-from pykv.errors import KeyNotFoundError
+from pykv.errors import KeyNotFoundError, SerializationError
 from pykv.store import BasicStore
 
 EXPECTED_AGE = 13
@@ -96,3 +96,14 @@ class TestBatchExists:
         store = BasicStore()
         result = batch_exists(store, [])
         assert result == {}
+
+
+class TestBatchSetRejectsUnsaveableValues:
+    """Test that batch_set checks every value before writing any of them."""
+
+    def test_bad_value_writes_nothing(self) -> None:
+        """Write none of the batch when one value can't be saved."""
+        store = BasicStore()
+        with pytest.raises(SerializationError, match="Cannot store"):
+            batch_set(store, {"name": "Alice", "pets": {"cat", "dog"}})  # type: ignore[dict-item]
+        assert store.size() == 0

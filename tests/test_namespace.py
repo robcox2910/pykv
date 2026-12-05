@@ -2,7 +2,7 @@
 
 import pytest
 
-from pykv.errors import KeyNotFoundError, NamespaceError
+from pykv.errors import KeyNotFoundError, NamespaceError, SerializationError
 from pykv.namespace import Namespace
 from pykv.store import BasicStore
 
@@ -244,3 +244,14 @@ class TestNamespaceName:
         users.set("", 1)
         assert users.keys() == [""]
         assert store.get("users:") == 1
+
+
+class TestNamespaceRejectsUnsaveableValues:
+    """Test that a namespace passes bad values on to the store's check."""
+
+    def test_set_rejects_tuple(self) -> None:
+        """Raise SerializationError when a namespace is given a tuple."""
+        ns = Namespace(BasicStore(), "users")
+        with pytest.raises(SerializationError, match="Cannot store"):
+            ns.set("alice", (1, 2))  # type: ignore[arg-type]
+        assert not ns.exists("alice")

@@ -23,7 +23,7 @@ import threading
 import time
 
 from pykv.errors import KeyExpiredError, KeyNotFoundError
-from pykv.types import StorableValue
+from pykv.types import StorableValue, check_storable
 
 
 class TTLStore:
@@ -84,7 +84,12 @@ class TTLStore:
             value: The data to store.
             ttl: Seconds until the key expires. None means no expiration.
 
+        Raises:
+            SerializationError: If the value, or anything inside it, is not a
+                supported type (the same check ``BasicStore.set`` makes).
+
         """
+        check_storable(value)
         with self._lock:
             self._data[key] = value
             if ttl is not None:

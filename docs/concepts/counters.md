@@ -46,16 +46,26 @@ counter.get_value("visitors")     # 0
 
 ## Thread Safety
 
-AtomicCounter uses a lock internally, so multiple threads can safely increment/decrement the same counter without race conditions. A lock is like a talking stick: only the thread holding it may change the count, and the others wait their turn. Each `AtomicCounter` has its own lock, so share one `AtomicCounter` between your threads rather than making a new one in each:
+A lock is like a talking stick: only the thread holding it may change the
+count, and the others wait their turn. `AtomicCounter` doesn't keep a lock
+of its own. It borrows the store's lock (`store.lock`) and holds it while
+it reads the number, adds to it and writes it back. Because every counter
+on the same store borrows the same lock, it doesn't matter whether your
+threads share one `AtomicCounter` or each make their own:
 
 ```python
 import threading
 
-counter = AtomicCounter(BasicStore())
+from pykv import AtomicCounter, BasicStore
+
+store = BasicStore()
+
 
 def count_clicks():
+    counter = AtomicCounter(store)  # each thread makes its own counter
     for _ in range(1000):
         counter.increment("clicks")
+
 
 # Run 4 threads simultaneously
 threads = [threading.Thread(target=count_clicks) for _ in range(4)]
@@ -64,7 +74,34 @@ for t in threads:
 for t in threads:
     t.join()
 
-print(counter.get_value("clicks"))  # Always exactly 4000!
+print(store.get("clicks"))
+```
+
+Output:
+
+```
+4000
+```
+
+The store's lock is re-entrant, which means the thread holding it can take
+it again without waiting on itself. That's why a counter can call
+`store.get` and `store.set` (which take the lock too) while it already holds
+it. You can borrow the lock yourself to make your own few steps happen as
+one unbreakable action:
+
+```python
+from pykv import BasicStore
+
+store = BasicStore()
+with store.lock:
+    store.set("score", store.get_or_default("score", 0) + 1)
+print(store.get("score"))
+```
+
+Output:
+
+```
+1
 ```
 
 ## Use Cases

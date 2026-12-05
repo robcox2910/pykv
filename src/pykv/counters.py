@@ -23,8 +23,6 @@ Example:
 
 """
 
-import threading
-
 from pykv.errors import KeyNotFoundError
 from pykv.store import BasicStore
 from pykv.types import StorableValue
@@ -36,6 +34,10 @@ class AtomicCounter:
     Like a digital tally counter that multiple people can click at the
     same time without it ever getting confused. Each click (increment
     or decrement) is guaranteed to be accurate.
+
+    Every counter uses its store's own lock (``BasicStore.lock``), so two
+    ``AtomicCounter`` objects made for the same store take turns too, and
+    so does any other code that holds that lock.
     """
 
     def __init__(self, store: BasicStore) -> None:
@@ -46,7 +48,6 @@ class AtomicCounter:
 
         """
         self._store = store
-        self._lock = threading.Lock()
 
     def increment(self, key: str, amount: int = 1) -> int:
         """Increase a counter by the given amount, creating it if needed.
@@ -62,7 +63,7 @@ class AtomicCounter:
             The new counter value after incrementing.
 
         """
-        with self._lock:
+        with self._store.lock:
             current = self._get_int(key)
             new_value = current + amount
             self._store.set(key, new_value)
@@ -82,7 +83,7 @@ class AtomicCounter:
             The new counter value after decrementing.
 
         """
-        with self._lock:
+        with self._store.lock:
             current = self._get_int(key)
             new_value = current - amount
             self._store.set(key, new_value)
@@ -101,7 +102,7 @@ class AtomicCounter:
             The current integer value, or 0 if the counter does not exist.
 
         """
-        with self._lock:
+        with self._store.lock:
             return self._get_int(key)
 
     def reset(self, key: str) -> None:
@@ -113,7 +114,7 @@ class AtomicCounter:
             key: The counter name to reset.
 
         """
-        with self._lock:
+        with self._store.lock:
             self._store.set(key, 0)
 
     def _get_int(self, key: str) -> int:
