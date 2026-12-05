@@ -1,8 +1,50 @@
 ---
 title: "Build your own key-value store in Python"
+description: "How a key-value store works, built from scratch in Python: get and set, expiring keys, saving to disk, namespaces and atomic counters, explained simply."
 ---
 
-# PyKV: Build your own key-value store in Python
+# PyKV: Build Your Own Key-Value Store in Python
+
+A key-value store is like a phonebook: you look up a name (the key) and
+find the number written next to it (the value). PyKV is a key-value store
+built from scratch, so you can see how each part works.
+
+## What You'll Learn
+
+- How a store saves a value under a name and finds it again.
+- How keys can expire on their own after a set time.
+- How a store is saved to a file and loaded back after a restart.
+- How namespaces keep keys tidy in folders.
+- How a lock stops two threads from losing each other's updates.
+- How wildcard patterns find keys by their shape.
+
+## Where to Start
+
+1. Build one yourself first: the [step-by-step tutorial](tutorial.md) has
+   you write a key-value store that survives a restart, in about 60 lines
+   of plain Python.
+2. Then read [Basics: Get, Set, Delete](concepts/basics.md) to meet
+   PyKV's own store.
+3. After that, follow the menu in order. Each page builds on the one
+   before.
+
+## Install
+
+You need Python 3.14 or newer. Install PyKV with pip, Python's tool for
+installing packages, which comes with Python:
+
+```bash
+pip install fromscratch-pykv
+```
+
+PyKV is a library, so there's no command to run. Try the
+[Quick Start](#quick-start) below in a Python file instead.
+
+Or get the whole series at once with `pip install fromscratch-pystack`.
+To read the code or run the tests, clone it from
+[GitHub](https://github.com/robcox2910/pykv) and install
+[uv](https://docs.astral.sh/uv/getting-started/installation/), then run
+`uv sync --all-extras` and `uv run pytest` inside the folder.
 
 ## The Phonebook Analogy
 
@@ -29,28 +71,17 @@ They're incredibly fast because looking up a key is like opening a book directly
 
 ## What Can PyKV Do?
 
-PyKV is your own key-value store, built from scratch! Here's what you'll learn:
+PyKV is your own key-value store, built from scratch! Here's what it can do:
 
 | Feature | What It Does | Real-World Example |
 |---------|-------------|-------------------|
 | **BasicStore** | Store and retrieve data | A phonebook |
 | **TTL** | Data that expires | Milk with an expiration date |
-| **Namespaces** | Organize keys into groups | Folders in a filing cabinet |
+| **Namespaces** | Organise keys into groups | Folders in a filing cabinet |
 | **Batch Ops** | Work with many keys at once | A grocery shopping list |
 | **Counters** | Counting that stays right when several parts of a program count at once | A tally/click counter |
 | **Patterns** | Search for keys by pattern | Finding files on your computer |
 | **Persistence** | Save to disk | Writing in your notebook |
-
-## Install
-
-PyKV needs Python 3.14 or newer. Install it with pip, the tool that comes
-with Python for adding packages:
-
-```bash
-pip install fromscratch-pykv
-```
-
-Or get the whole series at once with `pip install fromscratch-pystack`. To read the code or run the tests, clone it from [GitHub](https://github.com/robcox2910/pykv). The project uses [uv](https://docs.astral.sh/uv/getting-started/installation/) to run its tests, so install that first, then run `uv sync --all-extras` and `uv run pytest` inside the folder.
 
 ## Quick Start
 
@@ -71,19 +102,18 @@ print(store.get("high_score"))    # 9001
 print(store.get("inventory"))     # ['sword', 'shield', 'potion']
 ```
 
-## Next Steps
+## The Concepts in Order
 
-Want to build one yourself first? The
-[step-by-step tutorial](tutorial.md) has you write a key-value store that
-survives a restart, in about 60 lines of plain Python.
+1. [Basics](concepts/basics.md): get, set, delete
+2. [TTL](concepts/ttl.md): keys that expire
+3. [Data Types](concepts/types.md): what you can store
+4. [Persistence](concepts/persistence.md): saving to disk
+5. [Namespaces](concepts/namespaces.md): organising keys into folders
+6. [Batch Operations](concepts/batch.md): working with many keys at once
+7. [Atomic Counters](concepts/counters.md): counting safely with threads
+8. [Pattern Matching](concepts/patterns.md): finding keys with wildcards
 
-Ready to dive deeper? Check out the concepts:
+Then [Property Testing](property-testing.md) shows how PyKV checks all of
+this works for any input.
 
-1. [Basics](concepts/basics.md) -- Get, Set, Delete
-2. [TTL](concepts/ttl.md) -- Expiration times
-3. [Types](concepts/types.md) -- Different data types
-4. [Persistence](concepts/persistence.md) -- Saving to disk
-5. [Namespaces](concepts/namespaces.md) -- Organizing keys
-6. [Batch Operations](concepts/batch.md) -- Working with many keys
-7. [Counters](concepts/counters.md) -- Thread-safe counting
-8. [Patterns](concepts/patterns.md) -- Searching for keys
+This project is part of the [From scratch in Python](https://robcox2910.github.io/) series.

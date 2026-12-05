@@ -1,3 +1,8 @@
+---
+title: "Key-value store basics: get, set and delete"
+description: "How a key-value store saves and finds values by name, with PyKV's get, set, delete and exists, explained simply with working Python code."
+---
+
 # Basics: Get, Set, Delete
 
 ## The Notebook Analogy
@@ -81,6 +86,6 @@ store.clear()   # Erase everything
 store.size()    # 0
 ```
 
-## Next Up
+## What's Next
 
 Next: keys that expire on their own. Head to [TTL: Time-To-Live](ttl.md).

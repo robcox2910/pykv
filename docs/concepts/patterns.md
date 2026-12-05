@@ -1,3 +1,8 @@
+---
+title: "Pattern matching: finding keys with wildcards"
+description: "How glob patterns like user:* find keys in a key-value store, with PyKV's match_keys, match_items and count_matches."
+---
+
 # Pattern Matching: Finding Keys
 
 ## The File Search Analogy
@@ -60,7 +65,7 @@ count_matches(store, "nope:*")  # 0
 
 ## Combining with Namespaces
 
-Pattern matching works great alongside namespaces for powerful data organization:
+Pattern matching works well alongside namespaces to keep your data tidy:
 
 ```python
 from pykv import BasicStore, Namespace, match_keys
@@ -76,6 +81,6 @@ api.set("users", "[...]")
 match_keys(store, "cache:page:*")  # ["cache:page:about", "cache:page:home"]
 ```
 
-## Next Up
+## What's Next
 
 Next: how we check all of this works for any input. Head to [Property Testing](../property-testing.md).

@@ -1,3 +1,8 @@
+---
+title: "Persistence: saving a key-value store to disk"
+description: "How PyKV saves a store to a JSON file and loads it back, and how it writes the file safely so a crash never leaves half a save."
+---
+
 # Persistence: Saving to Disk
 
 ## The Notebook Analogy
@@ -125,6 +130,6 @@ half of each. Many real programs save files this way; Redis, for example,
 writes its snapshot file like this.
 The code lives in `atomic.py`.
 
-## Next Up
+## What's Next
 
 Next: keeping keys tidy in folders. Head to [Namespaces](namespaces.md).

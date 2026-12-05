@@ -1,3 +1,8 @@
+---
+title: "Batch operations: many keys in one call"
+description: "How PyKV's batch_set, batch_get, batch_delete and batch_exists work with many keys at once, like shopping from one list."
+---
+
 # Batch Operations: Working with Many Keys at Once
 
 ## The Grocery List Analogy
@@ -23,6 +28,10 @@ batch_set(store, {
     "health": 100,
 })
 ```
+
+`batch_set` checks every value before it writes any of them. If one value
+can't be saved (see [Data Types](types.md)), it raises a
+`SerializationError` and none of the batch is stored.
 
 ## Batch Get
 
@@ -67,6 +76,6 @@ result = batch_exists(store, ["player", "health", "ghost"])
 - Cleaning up a group of temporary keys
 - Checking which keys exist before processing
 
-## Next Up
+## What's Next
 
 Next: counting safely when lots happens at once. Head to [Atomic Counters](counters.md).

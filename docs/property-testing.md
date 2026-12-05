@@ -1,3 +1,8 @@
+---
+title: "Property testing a key-value store"
+description: "How PyKV uses Hypothesis to check that a saved store always loads back the same, and to compare the store with a simple model of itself."
+---
+
 # Property Testing (Every Ticket Gets Its Coat Back)
 
 ## The Coat Check Inspector
@@ -373,3 +378,7 @@ that fills the store? What's the `assert`? Try it in a scratch file first
 (say `tests/test_scratch.py`) so you can experiment freely, and move it
 into `tests/test_properties.py` once you like it. Run it and watch it
 pass. Then break `clear()` on purpose and watch the inspector find it.
+
+## What's Next
+
+That's the last page. Head back to the [home page](index.md) for the full list, or build the [tutorial](tutorial.md) store if you haven't yet.

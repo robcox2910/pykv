@@ -1,3 +1,8 @@
+---
+title: "Atomic counters: counting safely with threads"
+description: "What a race condition is, and how PyKV's AtomicCounter uses the store's lock so no click is lost when many threads count at once."
+---
+
 # Atomic Counters: Thread-Safe Counting
 
 ## The Tally Counter Analogy
@@ -111,6 +116,6 @@ Output:
 - **Game scores**: Safely update scores from multiple sources
 - **Inventory**: Track stock levels with concurrent updates
 
-## Next Up
+## What's Next
 
 Next: finding keys with wildcards. Head to [Pattern Matching](patterns.md).
